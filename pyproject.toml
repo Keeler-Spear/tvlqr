@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvlqr-cert"
+version = "0.1.0"
+description = "Region-of-attraction certificates for TVLQR: Scenario Approach vs SOS vs HJ"
+requires-python = ">=3.12"
+dependencies = []          # managed by environment.yml (conda), not pip
+
+[tool.setuptools.packages.find]
+where = ["src"]

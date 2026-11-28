@@ -1,0 +1,29 @@
+# Conda environment for the TVLQR-certificates project (18-460).
+# Create:  conda env create -f environment.yml
+# Update:  conda env update -f environment.yml --prune
+name: tvlqr
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12          # Drake wheels need Python >= 3.12
+  - pip
+  # numerics + rollouts + TVLQR Riccati ODE
+  - numpy
+  - scipy
+  - sympy                # polynomial (Taylor) approximation of dynamics for SOS
+  # Scenario Approach convex program
+  - cvxpy
+  - clarabel
+  - scs
+  # plots, notebooks, bookkeeping
+  - matplotlib
+  - pandas
+  - tqdm
+  - jupyterlab
+  - ipykernel
+  - pip:
+      # trajectory optimization (DirectCollocation), TVLQR, SOS (MathematicalProgram);
+      # bundles SNOPT, IPOPT, Clarabel, SCS, and MOSEK support (license needed)
+      - drake
+      # MOSEK Python API, so CVXPY can call MOSEK too (free academic license)
+      - mosek

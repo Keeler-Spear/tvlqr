@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: tvlqr-cert
+Version: 0.1.0
+Summary: Region-of-attraction certificates for TVLQR: Scenario Approach vs SOS vs HJ
+Requires-Python: >=3.12

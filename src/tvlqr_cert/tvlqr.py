@@ -16,7 +16,26 @@ from pydrake.systems.controllers import (
     FiniteHorizonLinearQuadraticRegulator,
     MakeFiniteHorizonLinearQuadraticRegulator,
 )
+from pydrake.multibody.tree import JointIndex
 
+def wrap_to_pi(a):
+    """
+    Wraps angles to [-pi, pi)
+    """
+
+    return (np.asarray(a) + np.pi) % (2 * np.pi) - np.pi
+
+def angle_indices(plant):
+    """
+    State indices of revolute joint angles (positions come first in the state)
+    """
+
+    idx = []
+    for i in range(plant.num_joints()):
+        joint = plant.get_joint(JointIndex(i))
+        if joint.type_name() == "revolute":
+            idx.append(joint.position_start())
+    return tuple(idx)
 
 @dataclass
 class TVLQRDesign:
@@ -59,6 +78,7 @@ class TVLQRDesign:
     res: object
     _ctx: object = field(repr=False)
     _opts: object = field(repr=False)
+    angle_idx: tuple = ()
 
     def make_controllers(self):
         """
@@ -83,7 +103,6 @@ class TVLQRDesign:
             return self.P
         return self.res.S.value(max(t, self.t0))
     
-
     def K(self, t):
         """
         Feedback gain at time t (TVLQR before tf, LQR after)
@@ -103,10 +122,13 @@ class TVLQRDesign:
 
     def x_bar(self, t, x):
         """
-        Error from the nominal trajectory, x - x0(t)
+        Error from the nominal trajectory, x - x0(t), angles wrapped to [-pi, pi)
         """
-
-        return np.asarray(x).ravel() - self.x_nom(t)
+        
+        xb = np.asarray(x, dtype=float).ravel() - self.x_nom(t)
+        i = list(self.angle_idx)
+        xb[i] = wrap_to_pi(xb[i])
+        return xb
 
     def V(self, t, x):
         """
@@ -121,11 +143,10 @@ class TVLQRDesign:
         LQR cost-to-go at the goal, (x - x_goal)' P (x - x_goal)
         """
 
-        xb = np.asarray(x).ravel() - self.x_goal
+        xb = self.x_bar(self.tf, x)
         return float(xb @ self.P @ xb)
 
-
-def make_tvlqr(plant, x_traj, u_traj, Q, R):
+def make_tvlqr(plant, x_traj, u_traj, Q, R, angle_idx=None):
     """
     Designs a TVLQR controller bringing the system to the end of x_traj
     and an LQR controller to keep it there
@@ -150,6 +171,8 @@ def make_tvlqr(plant, x_traj, u_traj, Q, R):
 
     Q = np.asarray(Q, dtype=float)
     R = np.asarray(R, dtype=float)
+    if angle_idx is None:
+        angle_idx = angle_indices(plant)
     port = plant.get_actuation_input_port().get_index()
     t0 = x_traj.start_time()
     tf = x_traj.end_time()
@@ -180,4 +203,5 @@ def make_tvlqr(plant, x_traj, u_traj, Q, R):
 
     return TVLQRDesign(plant=plant, x_traj=x_traj, u_traj=u_traj, Q=Q, R=R,
                        t0=t0, tf=tf, x_goal=x_goal, u_goal=u_goal, A=A, B=B,
-                       K_lqr=K_lqr, P=P, res=res, _ctx=ctx, _opts=opts)
+                       K_lqr=K_lqr, P=P, res=res, _ctx=ctx, _opts=opts,
+                       angle_idx=tuple(angle_idx))

@@ -54,7 +54,6 @@ def plot_traj(x_traj,
         if y_labels is not None and y_labels[i] is not None:
             ax[i].set_ylabel(y_labels[i])
 
-
     ax[0].legend(loc="upper right", fontsize=8)
     if x_label is not None:
         ax[num_states + num_inputs - 1].set_xlabel(x_label)

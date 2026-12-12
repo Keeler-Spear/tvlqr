@@ -30,7 +30,6 @@ def _make_plant(url, builder=None):
     plant.Finalize()
     return plant
 
-
 def make_cartpole(builder=None):
     """
     Continuous-time cartpole.
@@ -39,7 +38,6 @@ def make_cartpole(builder=None):
     """
 
     return _make_plant(CARTPOLE_URL, builder)
-
 
 def make_pendulum(builder=None):
     """

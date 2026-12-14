@@ -38,8 +38,8 @@ def plot_traj(x_traj,
     j = 0
 
     for i in range(num_states):
-        ax[i].plot(tp, xp[i], "--", label="planned")
-        ax[i].plot(xs.sample_times(), xs.data()[i], label="tvlqr")
+        ax[i].plot(tp, xp[i], "--", label="Planned")
+        ax[i].plot(xs.sample_times(), xs.data()[i], label="Actual")
         if x_min is not None and x_min[i] is not None:
             ax[i].axhline(x_min[i], color="gray", lw=0.6, ls="--")
             ax[i].axhline(x_max[i], color="gray", lw=0.6, ls="--")
@@ -59,8 +59,8 @@ def plot_traj(x_traj,
         ax[num_states + num_inputs - 1].set_xlabel(x_label)
     for a in ax:
         a.axvline(T, color="gray", ls=":", lw=1)
-    if title is not None:
-        fig.suptitle(title)
+    # if title is not None:
+    #     fig.suptitle(title)
     fig.tight_layout()
     if save is not None:
         fig.savefig(save, dpi=150)

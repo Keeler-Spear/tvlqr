@@ -149,9 +149,9 @@ class ClosedLoopSim:
                         wrap.get_input_port())
 
         # Using TVLQR for tracking, LQR to stay upright
-        (tvlqr, lqr) = design.make_controllers()
-        track = builder.AddSystem(tvlqr)
-        balance = builder.AddSystem(lqr)
+        (self.tvlqr, self.lqr) = design.make_controllers()
+        track = builder.AddSystem(self.tvlqr)
+        balance = builder.AddSystem(self.lqr)
         switch = builder.AddSystem(SwitchAt(design.tf, nu))
         for c in (track, balance):
             builder.Connect(wrap.get_output_port(), c.get_input_port())
@@ -327,8 +327,8 @@ def sim_cartpole(x0,
     sim = ClosedLoopSim(make_cartpole, design, u_min=u_min, u_max=u_max)
     out = sim.run(x0, balance_time=balance_time)
 
-    y_labels = ["cart x [m]", "pole θ [rad]", "cart x' [m/s]",
-                "pole θ' [rad/s]", "force u [N]"]
+    y_labels = ["Cart x [m]", "Pole θ [rad]", "Cart x' [m/s]",
+                "Pole θ' [rad/s]", "Force u [N]"]
 
     plot_traj(design.x_traj,
               out.xs,
@@ -374,7 +374,7 @@ def sim_pendulum(x0,
     sim = ClosedLoopSim(make_pendulum, design, u_min=u_min, u_max=u_max)
     out = sim.run(x0, balance_time=balance_time)
 
-    y_labels = ["θ [rad]", "θ' [rad/s]", "torque u [Nm]"]
+    y_labels = ["θ [rad]", "θ' [rad/s]", "Torque u [Nm]"]
 
     plot_traj(design.x_traj,
               out.xs,

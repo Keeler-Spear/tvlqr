@@ -138,6 +138,14 @@ class TVLQRDesign:
         xb = self.x_bar(t, x)
         return float(xb @ self.S(t) @ xb)
 
+    def V_0(self, x):
+            """
+            Candidate Lyapunov function x_bar' S(0) x_bar
+            """
+    
+            xb = self.x_bar(0, x)
+            return float(xb @ self.S(0) @ xb)
+
     def V_lqr(self, x):
         """
         LQR cost-to-go at the goal, (x - x_goal)' P (x - x_goal)
